@@ -1,0 +1,55 @@
+# Pre-training Configuration
+# Configuration for training LLM from scratch on raw text
+
+# Inherit from base config
+_base_: "base.yaml"
+
+# Model configuration - override base for pre-training
+model:
+  name: "gpt2"
+  vocab_size: 50257
+  max_position_embeddings: 1024
+  hidden_size: 768
+  num_hidden_layers: 12
+  num_attention_heads: 12
+  intermediate_size: 3072
+
+# Training configuration - pre-training specific
+training:
+  batch_size: 8
+  gradient_accumulation_steps: 4  # Effective batch = 8 * 4 = 32
+  learning_rate: 5.0e-5
+  weight_decay: 0.01
+  num_epochs: 3
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  lr_scheduler_type: "cosine"
+  seed: 42
+
+# Data configuration
+data:
+  train_file: "data/train.txt"
+  val_file: "data/val.txt"
+  test_file: null
+  max_seq_length: 1024
+  num_workers: 2
+  # Use concatenated dataset for better utilization
+  use_concatenated: true
+  sliding_window: 512
+
+# Checkpointing
+checkpoint:
+  save_interval: 500  # Save every N steps
+  keep_last_n: 3     # Keep last N checkpoints
+  save_total_limit: 3
+
+# Logging
+logging:
+  log_interval: 10
+  eval_interval: 500
+  eval_steps: 100  # Number of eval steps per evaluation
+
+# Resume training
+resume:
+  checkpoint_path: null  # Set to resume from checkpoint
+  from_step: 0

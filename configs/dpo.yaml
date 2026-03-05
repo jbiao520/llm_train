@@ -1,0 +1,34 @@
+# DPO Configuration
+# Configuration for Direct Preference Optimization
+
+_base_: "base.yaml"
+
+# Model configuration
+model:
+  name: "gpt2"
+  hf_model_name: "gpt2"
+
+# DPO-specific configuration
+dpo:
+  beta: 0.1  # DPO temperature/beta parameter
+  reference_free: false  # Whether to use reference model
+  label_smoothing: 0.0
+  loss_type: "sigmoid"  # "sigmoid" or "hinge"
+
+# Training configuration
+training:
+  batch_size: 4
+  gradient_accumulation_steps: 2
+  learning_rate: 1.0e-5
+  num_epochs: 3
+  warmup_ratio: 0.1
+  max_grad_norm: 1.0
+  gamma: 1.0  # Margin for hinge loss
+
+# Data - preference pairs
+data:
+  train_file: "data/dpo_train.jsonl"
+  val_file: "data/dpo_val.jsonl"
+  # Format: {"prompt": "...", "chosen": "...", "rejected": "..."}
+  max_prompt_length: 256
+  max_response_length: 256
